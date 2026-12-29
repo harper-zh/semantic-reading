@@ -20,7 +20,7 @@ files=json.loads(script.split('const runtimeFiles=',1)[1].split(';',1)[0])
 with zipfile.ZipFile(x,'w',zipfile.ZIP_DEFLATED) as f:
  f.writestr('manifest.json',json.dumps(m))
  f.writestr('bootstrap.js',script)
- f.write(d/'README.md','README.md')
+ for doc in ('README.md','README.zh-CN.md','docs/logo.svg','docs/original.png','docs/phrase.png','docs/syntax.png'):f.write(d/doc,doc)
  f.write(d/'TERMS.md','TERMS.md')
  for name in files:
   assert name.startswith('runtime/') and '..' not in name
@@ -30,3 +30,4 @@ if repo:
  info=dict(version=v,update_link=f'{base}/download/v{v}/{x.name}',update_hash='sha256:'+hashlib.sha256(x.read_bytes()).hexdigest(),applications={'zotero':{k:z[k] for k in ('strict_min_version','strict_max_version')}})
  (out/'updates.json').write_text(json.dumps({'addons':{z['id']:{'updates':[info]}}},indent=2))
 print(x)
+

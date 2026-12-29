@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Semantic Reading">
+ <rect width="128" height="128" rx="29" fill="#104c44"/>
+ <path fill="#fffaf1" d="M17 28Q42 25 61 38V104Q43 92 17 95ZM111 28Q86 25 67 38V104Q85 92 111 95Z"/>
+ <g stroke-width="8" stroke-linecap="round" fill="none">
+ <path stroke="#188574" d="M28 44Q40 44 50 49M28 74Q40 74 50 79M78 64Q88 59 100 59"/>
+ <path stroke="#e69b43" d="M28 59Q40 59 50 64M78 49Q88 44 100 44M78 79Q88 74 100 74"/>
+ </g>
+</svg>

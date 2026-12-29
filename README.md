@@ -1,26 +1,59 @@
-# Semantic Reading · Windows x64
-适用于 Zotero 10 桌面版，已在 10.0.11 测试。非商业阅读试用版。
+<p align="center"><img src="docs/logo.svg" width="84" alt="Semantic Reading"></p>
+<h1 align="center">Semantic Reading</h1>
+<p align="center">Read English papers in meaningful phrases, right on the original PDF page in Zotero.</p>
+<p align="center"><a href="https://github.com/harper-zh/semantic-reading/releases/latest/download/Semantic-Reading.xpi"><strong>Download for Windows x64</strong></a> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/harper-zh/semantic-reading/releases">Releases</a> · <a href="https://github.com/harper-zh/semantic-reading/issues">Feedback</a></p>
+<p align="center">Zotero 10.0.x · Offline English parsing · Free for non-commercial use</p>
 
-## 使用许可
-本项目公开源码供查看，原创部分保留所有权利。个人及机构可免费安装官方版本用于非商业阅读。未经授权请勿将原创部分用于收费产品、转售或再分发。第三方组件分别遵循原有许可。详见 [使用条款](TERMS.md)。
+## One paragraph, three ways to read it
 
-[下载 Windows 插件](https://github.com/harper-zh/semantic-reading/releases/latest/download/Semantic-Reading.xpi) · [使用条款](TERMS.md)
+These screenshots show the same sample PDF in Zotero 10.0.11. Try the first sentence. What did the researchers find, and what qualification did they add?
 
-## 安装
-1. 如果拿到的是 ZIP，请先解压。打开日常 Zotero，选择「工具 → 插件」，将 Semantic-Reading.xpi 拖入插件窗口并确认安装。
-2. 打开带文字层的英文 PDF。右下角显示「原文 / Phrase / Syntax」及本页进度。若已打开的标签没有变化，请重开标签或重启 Zotero。
-3. 首次加载会把模型与 Windows 运行时解压至当前 Zotero 配置目录的 semantic-reading-版本号 文件夹。无需另装 Python、申请 API 密钥或上传论文。仅从信任的来源安装，本插件会启动自带的本地可执行程序。
+**Original** · Read the page with all visual aids turned off.
 
-## 阅读
-Phrase 用交替底色划分意群。Syntax 区分主干、从句、修饰成分和逻辑词。默认使用 Phrase，选原文可关闭辅助显示。翻页按需解析，↻ 重试。
-单击意群、双击本页句子、Shift 连选。普通选择工具可唤出原生工具栏，使用高亮笔时会直接创建真实批注。批注与同步沿用当前 Zotero 设置。旧测试库的笔记不会随安装自动迁移。
-扫描件请先 OCR。旋转页面请恢复原方向。公式、多栏和跨页句子可能误分。使用内部阅读接口，升级 Zotero 后可能需要新版插件。
+![Original PDF text beginning with Although the sample is small](docs/original.png)
 
-## 更新和移除
-从 GitHub Releases 安装的正式版通过 Zotero 检查更新。离线试装版需手动升级。在「工具 → 插件」中禁用或移除。退出 Zotero 后可删除配置目录下仅属于本版本的 semantic-reading-版本号 运行时目录。请勿删除配置目录本身。移除插件不会清除原生批注。
+**Phrase** · Follow the alternating mint and amber groups. Click one to select it for annotation.
 
-## 第三方组件
-Python 3.12.10 Windows embeddable distribution，许可见 runtime/LICENSE.txt。
-UDPipe 1.4.0.1，ÚFAL，MPL 2.0，许可见 runtime/UDPipe-LICENSE.txt，源码 https://github.com/ufal/udpipe
-English EWT UD 2.5 模型（191206），ÚFAL, Charles University，未修改。CC BY-NC-SA，仅限非商业使用。模型与许可 https://ufal.mff.cuni.cz/udpipe/1/models
-Straka and Straková (2017), Tokenizing, POS Tagging, Lemmatizing and Parsing UD 2.0 with UDPipe.
+![Phrase mode separates Although, the sample is small, and the main clause](docs/phrase.png)
+
+**Syntax** · Start with “the researchers found a clear difference” in dark text. The teal clause qualifies that finding, and the orange “Although” signals the contrast. Supporting details appear in gray.
+
+![Syntax mode emphasizes the main clause and marks Although in orange](docs/syntax.png)
+
+## Install
+
+1. [Download Semantic-Reading.xpi](https://github.com/harper-zh/semantic-reading/releases/latest/download/Semantic-Reading.xpi). If your browser tries to install it, right-click the link and choose **Save link as**.
+2. In Zotero, open **Tools → Plugins**, drag the XPI into the window and confirm. If you tried the older prototype with a different plugin ID, disable it first.
+3. Open an English PDF with selectable text. **Phrase** starts automatically. The lower-right panel shows the current page and analysis progress. Select **原文** for Original or **Syntax** for grammar cues. The panel currently uses Chinese labels.
+
+The plugin includes a Windows runtime and model. No separate Python installation, API key or account is required. Zotero can check for updates from GitHub Releases. Only install plugins from sources you trust.
+
+## Select and annotate
+
+| Gesture | Result |
+| --- | --- |
+| Click a phrase | Open Zotero’s selection toolbar. With the highlighter active, mark the phrase immediately. |
+| Double-click | Select the detected sentence on this page. |
+| Shift + click | Extend the selection across several phrases on the same page. |
+| Drag | Select text as usual. |
+| Click ↻ | Analyze the current page again. |
+
+Click a saved highlight to add a comment in Zotero. Switching to Original removes the reading aids and keeps your annotations.
+
+## Privacy and limits
+
+Page text and coordinates go to the bundled local parser. Analysis works offline. Recent results are cached in memory for up to 12 pages per reader. Zotero’s own sync and plugin update settings still apply.
+
+Tested on **Windows x64 with Zotero 10.0.11**. Scanned pages need OCR. Reset page rotation before reading. Equations, multiple columns and sentences that cross pages can confuse the parser. The visual cues are estimates. The plugin uses internal reader APIs, so new Zotero versions need testing.
+
+[Report an issue](https://github.com/harper-zh/semantic-reading/issues/new) with the Zotero and plugin versions, what you clicked, and what happened. Use a short example you can share publicly. Omit private papers and notes.
+
+## Terms and components
+
+Source is available for inspection. The original project code is rights-reserved. Official builds are free for non-commercial use. See [Terms](TERMS.md) for restrictions and third-party licenses.
+
+- Python 3.12.10 embeddable runtime · [license](runtime/LICENSE.txt)
+- UDPipe 1.4.0.1 · [MPL 2.0](runtime/UDPipe-LICENSE.txt) · [source](https://pypi.org/project/ufal.udpipe/1.4.0.1/#files)
+- Unmodified [English EWT UD 2.5 model](https://ufal.mff.cuni.cz/udpipe/1/models) (191206), ÚFAL, Charles University · CC BY-NC-SA. Straka and Straková (2017), *Tokenizing, POS Tagging, Lemmatizing and Parsing UD 2.0 with UDPipe*.
+
+To remove the plugin, use **Tools → Plugins**. After closing Zotero, you can remove the corresponding versioned `semantic-reading-<version>` runtime folder inside your Zotero profile. Keep the profile itself.
