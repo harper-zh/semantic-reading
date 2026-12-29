@@ -1,6 +1,9 @@
 # Semantic Reading · Windows x64
 适用于 Zotero 10 桌面版，已在 10.0.11 测试。非商业阅读试用版。
 
+## 使用许可
+本项目公开源码供查看，原创部分保留所有权利。个人及机构可免费安装官方版本用于非商业阅读。未经授权请勿将原创部分用于收费产品、转售或再分发。第三方组件分别遵循原有许可。详见 [使用条款](TERMS.md)。
+
 [下载 Windows 插件](https://github.com/harper-zh/semantic-reading/releases/latest/download/Semantic-Reading.xpi) · [使用条款](TERMS.md)
 
 ## 安装
