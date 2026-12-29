@@ -83,7 +83,7 @@ async function setup(r,id){
  bar.style.cssText='position:fixed;bottom:22px;right:36px;z-index:10000;padding:5px;background:#eff6f3;border-radius:9px;box-shadow:0 2px 10px #0003'
  outer.body.append(bar)
  let mode=1,anchor,down,timer,lastClick
- const buttons=['原文','Phrase','Syntax'].map((t,i)=>{
+ const buttons=['Original','Phrase','Syntax'].map((t,i)=>{
    const b=html(outer,'button');b.textContent=t;b.style.cssText='padding:6px 10px;border:none;border-radius:6px;cursor:pointer'
    b.onclick=()=>{mode=i;status.hidden=!i;draw();tick()};bar.append(b);return b
  })

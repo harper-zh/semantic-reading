@@ -24,7 +24,7 @@ These screenshots show the same sample PDF in Zotero 10.0.11. Try the first sent
 
 1. [Download Semantic-Reading.xpi](https://github.com/harper-zh/semantic-reading/releases/latest/download/Semantic-Reading.xpi). If your browser tries to install it, right-click the link and choose **Save link as**.
 2. In Zotero, open **Tools → Plugins**, drag the XPI into the window and confirm. If you tried the older prototype with a different plugin ID, disable it first.
-3. Open an English PDF with selectable text. **Phrase** starts automatically. The lower-right panel shows the current page and analysis progress. Select **原文** for Original or **Syntax** for grammar cues. The panel currently uses Chinese labels.
+3. Open an English PDF with selectable text. **Phrase** starts automatically. The lower-right panel shows the current page and analysis progress. Select **Original** to hide reading aids or **Syntax** for grammar cues.
 
 The plugin includes a Windows runtime and model. No separate Python installation, API key or account is required. Zotero can check for updates from GitHub Releases. Only install plugins from sources you trust.
 
