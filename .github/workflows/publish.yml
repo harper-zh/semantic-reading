@@ -1,17 +1,59 @@
-name: Publish Semantic Reading
-on: workflow_dispatch
+name: Semantic Reading
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
 permissions:
-  contents: write
+  contents: read
+
 jobs:
-  release:
-    runs-on: ubuntu-latest
+  test:
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - run: node --check bootstrap.js
-      - run: python3 build.py "$GITHUB_REPOSITORY"
-      - name: Publish version from manifest
+      - run: python build.py "${{ github.repository }}" "${{ github.run_number }}"
+      - run: python test_release.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: semantic-reading
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: semantic-reading-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: semantic-reading
+          path: dist
+      - name: Publish tested files
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          version=$(jq -r .version manifest.json)
-          gh release create "v$version" dist/Semantic-Reading.xpi dist/updates.json --target "$GITHUB_SHA" --title "Semantic Reading $version" --notes "Windows x64 · Zotero 10.0.x · Download Semantic-Reading.xpi · Non-commercial use only" --latest
+          set -euo pipefail
+          version=$(jq -er '.addons[].updates[0].version' dist/updates.json)
+          if [[ "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" != "$GITHUB_SHA" ]]; then
+            echo "A newer commit is on main. Skipping this release."
+            exit 0
+          fi
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "Release already exists."
+            exit 0
+          fi
+          gh release create "v$version" dist/Semantic-Reading.xpi dist/updates.json --target "$GITHUB_SHA" --title "Semantic Reading $version" --notes "Windows x64 · Zotero 10.0.x · Download Semantic-Reading.xpi · Free for non-commercial use. See TERMS.md in the repository." --latest

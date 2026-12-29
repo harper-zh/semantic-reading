@@ -6,6 +6,9 @@ out.mkdir(exist_ok=True)
 m=json.loads((d/'manifest.json').read_text(encoding='utf8'))
 v=m['version']
 assert re.fullmatch(r'\d+\.\d+\.\d+',v)
+if len(sys.argv)>2:
+ if not re.fullmatch('[1-9][0-9]*',sys.argv[2]):raise ValueError('Invalid build number')
+ v=m['version']=v+'.'+sys.argv[2]
 z=m['applications']['zotero']
 repo=sys.argv[1] if len(sys.argv)>1 else None
 if repo and not re.fullmatch(r'[A-Za-z0-9-]+/[A-Za-z0-9_.-]+',repo):raise ValueError('Expected owner/repo')
@@ -18,6 +21,7 @@ with zipfile.ZipFile(x,'w',zipfile.ZIP_DEFLATED) as f:
  f.writestr('manifest.json',json.dumps(m))
  f.writestr('bootstrap.js',script)
  f.write(d/'README.md','README.md')
+ f.write(d/'TERMS.md','TERMS.md')
  for name in files:
   assert name.startswith('runtime/') and '..' not in name
   f.write(d/name,name)
