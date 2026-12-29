@@ -1,0 +1,17 @@
+name: Publish Semantic Reading
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check bootstrap.js
+      - run: python3 build.py "$GITHUB_REPOSITORY"
+      - name: Publish version from manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -r .version manifest.json)
+          gh release create "v$version" dist/Semantic-Reading.xpi dist/updates.json --target "$GITHUB_SHA" --title "Semantic Reading $version" --notes "Windows x64 · Zotero 10.0.x · Download Semantic-Reading.xpi · Non-commercial use only" --latest
