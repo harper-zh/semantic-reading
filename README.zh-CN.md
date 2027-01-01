@@ -2,7 +2,7 @@
 <h1 align="center">Semantic Reading · 语义阅读</h1>
 <p align="center">在 Zotero 的 PDF 原页上，按意群读英文，顺着句法找主干。</p>
 <p align="center"><a href="https://github.com/harper-zh/semantic-reading/releases/latest/download/Semantic-Reading.xpi"><strong>下载 Windows x64 插件</strong></a> · <a href="README.md">English</a> · <a href="https://github.com/harper-zh/semantic-reading/releases">版本记录</a> · <a href="https://github.com/harper-zh/semantic-reading/issues">反馈问题</a></p>
-<p align="center">Zotero 10.0.x · 本地离线解析英文 · 非商业使用免费</p>
+<p align="center">Zotero 7.0.32 – 10.0.x · 本地离线解析英文 · 非商业使用免费</p>
 
 ## 同一段话，三种读法
 
@@ -41,7 +41,7 @@
 
 插件把当前页文字和坐标交给本机解析程序，离线即可分析。每个阅读器在内存中缓存最近 12 页的结果。Zotero 自身的同步和插件更新仍按你的设置运行。
 
-已在 Windows x64 与 Zotero 10.0.11 上测试。扫描件请先 OCR，旋转页面请先恢复原方向。公式、多栏和跨页长句可能分错，句法提示仅供参考。插件依赖阅读器内部接口，升级 Zotero 后可能需要适配。
+已在 Windows x64 与 Zotero 7.0.32、8.0、9.0、10.0.11、10.0.12 上测试。扫描件请先 OCR，旋转页面请先恢复原方向。公式、多栏和跨页长句可能分错，句法提示仅供参考。插件依赖阅读器内部接口，升级 Zotero 后可能需要适配。
 
 [提交反馈](https://github.com/harper-zh/semantic-reading/issues/new)时，请注明 Zotero 版本、插件版本、操作步骤和实际结果。请用可公开的短例句，避免上传私人论文或笔记。
 

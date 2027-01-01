@@ -56,4 +56,4 @@ jobs:
             echo "Release already exists."
             exit 0
           fi
-          gh release create "v$version" dist/Semantic-Reading.xpi dist/updates.json --target "$GITHUB_SHA" --title "Semantic Reading $version" --notes "Windows x64 · Zotero 10.0.x · Download Semantic-Reading.xpi · Free for non-commercial use. See TERMS.md in the repository." --latest
+          gh release create "v$version" dist/Semantic-Reading.xpi dist/updates.json --target "$GITHUB_SHA" --title "Semantic Reading $version" --notes "Windows x64 · Zotero 7.0.32 – 10.0.x · Download Semantic-Reading.xpi · Free for non-commercial use. See TERMS.md in the repository." --latest

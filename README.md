@@ -2,7 +2,7 @@
 <h1 align="center">Semantic Reading</h1>
 <p align="center">Read English papers in meaningful phrases, right on the original PDF page in Zotero.</p>
 <p align="center"><a href="https://github.com/harper-zh/semantic-reading/releases/latest/download/Semantic-Reading.xpi"><strong>Download for Windows x64</strong></a> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/harper-zh/semantic-reading/releases">Releases</a> · <a href="https://github.com/harper-zh/semantic-reading/issues">Feedback</a></p>
-<p align="center">Zotero 10.0.x · Offline English parsing · Free for non-commercial use</p>
+<p align="center">Zotero 7.0.32 – 10.0.x · Offline English parsing · Free for non-commercial use</p>
 
 ## One paragraph, three ways to read it
 
@@ -44,7 +44,7 @@ Click a saved highlight to add a comment in Zotero. Switching to Original remove
 
 Page text and coordinates go to the bundled local parser. Analysis works offline. Recent results are cached in memory for up to 12 pages per reader. Zotero’s own sync and plugin update settings still apply.
 
-Tested on **Windows x64 with Zotero 10.0.11**. Scanned pages need OCR. Reset page rotation before reading. Equations, multiple columns and sentences that cross pages can confuse the parser. The visual cues are estimates. The plugin uses internal reader APIs, so new Zotero versions need testing.
+Tested on **Windows x64 with Zotero 7.0.32, 8.0, 9.0, 10.0.11 and 10.0.12**. Scanned pages need OCR. Reset page rotation before reading. Equations, multiple columns and sentences that cross pages can confuse the parser. The visual cues are estimates. The plugin uses internal reader APIs, so new Zotero versions need testing.
 
 [Report an issue](https://github.com/harper-zh/semantic-reading/issues/new) with the Zotero and plugin versions, what you clicked, and what happened. Use a short example you can share publicly. Omit private papers and notes.
 

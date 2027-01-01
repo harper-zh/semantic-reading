@@ -1,0 +1,6 @@
+{
+  "platform": "Windows x64",
+  "checks": "English PDF parsing, Phrase, Syntax, native phrase selection, Original cleanup",
+  "notVerified": "Highlight and note persistence after reopening",
+  "passed": ["7.0.32", "8.0", "9.0", "10.0.12"]
+}
