@@ -72,6 +72,41 @@ async function analyze(page,p,report){
    rects:row.rects.map(([x,y,X,Y])=>[(x-left)*612/(right-left),(top-Y)*792/(top-bottom),(X-left)*612/(right-left),(top-y)*792/(top-bottom)])}))
  }catch(e){await proc.kill().catch(()=>{});await log('parser process ended');throw e}finally{clearTimeout(timeout)}
 }
+const paletteDefaults={odd:'#175b94',even:'#087056',core:'#10231f',local:'#006b68',detail:'#555e64',link:'#a13b09'}
+const paletteNames={odd:'意群 A',even:'意群 B',core:'主干',local:'从句',detail:'修饰',link:'逻辑词'}
+const paletteKey='extensions.semanticReading.palette'
+const paletteViews=new Set()
+let palette={...paletteDefaults,ink:true}
+try{
+ const saved=JSON.parse(Services.prefs.getStringPref(paletteKey,'{}'))
+ for(const k of Object.keys(paletteDefaults))
+  if(/^#[0-9a-f]{6}$/i.test(saved[k]))palette[k]=saved[k]
+ if(saved.ink===false)palette.ink=false
+}catch(e){}
+function savePalette(){
+ Services.prefs.setStringPref(paletteKey,JSON.stringify(palette))
+ for(const repaint of paletteViews)repaint()
+}
+// PDF character boxes describe advances. Serifs and descenders can extend
+// beyond them. Only enlarge the display layer, never the annotation geometry.
+function inkBounds(rect,boxes){
+ const [x,y,X,Y]=rect,h=Y-y
+ let l=x-.12*h,r=X+.16*h,t=y-.09*h,b=Y+.16*h
+ for(const other of boxes){
+  if(other===rect)continue
+  const [u,v,U,V]=other
+  if(U<l||u>r||V<t||v>b)continue
+  if(v<Y&&V>y){
+   if(U<=x)l=Math.max(l,(U+x)/2)
+   if(u>=X)r=Math.min(r,(u+X)/2)
+  }
+  if(u<X&&U>x){
+   if(V<=y)t=Math.max(t,(V+y)/2)
+   if(v>=Y)b=Math.min(b,(v+Y)/2)
+  }
+ }
+ return [Math.max(0,l),Math.max(0,t),Math.min(612,r),Math.min(792,b)]
+}
 async function setup(r,id){
  const ir=r._internalReader,v=ir._primaryView
  await v.initializedPromise; if(disabled)return
@@ -150,13 +185,122 @@ async function setup(r,id){
   }catch(e){errors.add(p);await log(String(e)+e.stack)}
   finally{active=-1;update();if(!closed)log('status '+label.textContent)}
  }
- bar.append(refresh,status)
+ const gear=html(outer,'button'),panel=html(outer,'div')
+ gear.title='阅读配色';gear.textContent='⚙';gear.setAttribute('aria-label',gear.title)
+ gear.style.cssText='border:0;background:transparent;color:#14594e;font-size:17px;cursor:pointer'
+ panel.hidden=true
+ panel.style.cssText='padding:10px;background:white;color:#163c36;font:13px/1.6 system-ui;border-radius:7px;margin-top:5px'
+ function toggle(open){panel.hidden=!open;panel.style.display=open?'grid':'none';gear.style.background=open?'#e2f1ec':'transparent';gear.setAttribute('aria-expanded',String(open))}
+ gear.onclick=()=>toggle(panel.hidden)
+ panel.onkeydown=e=>{if(e.key==='Escape'){toggle(false);gear.focus()}}
+ const choice=html(outer,'select')
+ choice.setAttribute('aria-label','阅读样式')
+ for(const name of ['仅字色','底色']){
+  const option=html(outer,'option');option.textContent=name;choice.append(option)
+ }
+ choice.onchange=()=>{palette.ink=choice.selectedIndex===0;savePalette()}
+ const reset=html(outer,'button')
+ reset.textContent='恢复默认';reset.style.marginLeft='12px'
+ reset.onclick=()=>{palette={...paletteDefaults,ink:true};savePalette()}
+ panel.append(choice,reset)
+ const fields={},tags={}
  const legend=html(outer,'div')
  legend.style.cssText='padding:5px 6px 1px;font-size:12px;text-align:center'
- for(const [label,color] of [['主干 ','#10231f'],['从句 ','#006b68'],['修饰 ','#555e64'],['逻辑词','#a13b09']]){
-  const tag=html(outer,'span');tag.textContent=label;tag.style.color=color;legend.append(tag)
+ for(const k of Object.keys(paletteDefaults)){
+  if(k==='odd'||k==='core'){
+   const heading=html(outer,'strong');heading.textContent=k==='odd'?'Phrase':'Syntax'
+   heading.style.cssText='display:block;margin-top:7px;border-top:1px solid #dde7e3';panel.append(heading)
+  }
+  const row=html(outer,'label'),input=html(outer,'input')
+  row.style.cssText='display:inline-flex;align-items:center;justify-content:space-between;width:47%;margin:3px 3% 0 0'
+  input.type='color';input.style.cssText='width:38px;height:26px;cursor:pointer'
+  input.setAttribute('aria-label',paletteNames[k])
+  input.onchange=()=>{palette[k]=input.value;savePalette()}
+  row.append(paletteNames[k],input);panel.append(row);fields[k]=input
+  if(k!=='odd'&&k!=='even'){
+   const tag=html(outer,'span');tag.textContent=paletteNames[k]+' ';legend.append(tag);tags[k]=tag
+  }
  }
- bar.append(legend)
+ const tools=html(outer,'div')
+ bar.style.cssText='position:fixed;right:16px;bottom:18px;z-index:10000;width:min(292px,calc(100vw - 32px));box-sizing:border-box;padding:6px;background:#fff;color:#23433d;border:1px solid #dce5e1;border-radius:13px;box-shadow:0 4px 20px #102a2426;font:13px/1.4 system-ui;color-scheme:light'
+ tools.style.cssText='display:flex;align-items:center;gap:2px;white-space:nowrap'
+ refresh.title='重新分析当前页'
+ for(const b of [...buttons,refresh,gear]){
+  b.style.cssText='display:flex;align-items:center;justify-content:center;min-width:0;height:30px;margin:0;padding:0;border:0;border-radius:7px;cursor:pointer;background:transparent;color:#24564e;font:500 13px system-ui;flex:1 1 auto'
+  if(b===gear||b===refresh)b.style.cssText+=';flex:0 0 28px;font-size:17px'
+  tools.append(b)
+ }
+ const fold=html(outer,'button'),mini=html(outer,'button')
+ fold.textContent='−';fold.title='收起阅读面板'
+ fold.style.cssText='flex:0 0 22px;display:block;height:30px;padding:0;border:0;border-radius:6px;background:transparent;color:#27574c;font:18px system-ui;cursor:pointer'
+ tools.append(fold)
+ const body=html(outer,'div')
+ body.append(tools,status,legend,panel)
+ mini.title='展开阅读面板'
+ mini.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>'
+ mini.style.cssText='align-items:center;justify-content:center;width:36px;height:36px;padding:0;background:#14594e;border:0;border-radius:11px;color:white;cursor:pointer'
+ for(const b of [fold,mini])b.setAttribute('aria-label',b.title)
+ bar.append(body,mini)
+ const fullWidth=bar.style.width
+ function collapse(small){
+  toggle(false)
+  body.style.display=small?'none':'block'
+  mini.style.display=small?'flex':'none'
+  bar.style.width=small?'38px':fullWidth
+  bar.style.padding=small?'0':'6px'
+ }
+ fold.onclick=()=>collapse(true)
+ mini.onclick=()=>collapse(false)
+ panel.style.cssText='position:absolute;bottom:calc(100% + 8px);right:0;width:100%;box-sizing:border-box;background:white;color:#193932;border:1px solid #dee6e3;border-radius:14px;box-shadow:0 6px 24px #102a2426;padding:14px;max-height:calc(100vh - 138px);overflow:auto;font:13px/1.5 system-ui'
+ const title=html(outer,'strong'),close=html(outer,'button')
+ title.textContent='阅读配色';title.style.cssText='font-size:15px;grid-column:1'
+ close.textContent='×';close.title='关闭';close.onclick=()=>toggle(false)
+ close.style.cssText='background:transparent;color:#47635d;cursor:pointer;border:none;justify-self:end;font:20px/1 system-ui'
+ panel.prepend(title,close)
+ choice.style.cssText='width:100%;background:#f2f6f5;color:#153c35;border:1px solid #dae5e1;border-radius:7px;padding:5px;font:13px system-ui'
+ reset.style.cssText='color:#116657;cursor:pointer;justify-self:end;background:transparent;border:none;font:12px system-ui'
+ for(const heading of panel.querySelectorAll('strong:not(:first-child)'))
+  heading.style.cssText='grid-column:1/-1;border-top:1px solid #e1e9e6;padding-top:9px;font:600 13px system-ui'
+ for(const input of Object.values(fields)){
+  const row=input.parentElement
+  row.style.cssText='display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer;font:13px system-ui;color:#324d48'
+  const chip=html(outer,'span')
+  chip.style.cssText='display:block;position:relative;width:22px;height:22px;border-radius:7px;overflow:hidden;box-shadow:inset 0 0 0 1px #0001'
+  input.style.cssText='position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer'
+  input.onfocus=()=>chip.style.outline='2px solid #79b9aa'
+  input.onblur=()=>chip.style.outline=''
+  chip.append(input);row.prepend(chip)
+ }
+ panel.style.gridTemplateColumns='1fr 1fr';panel.style.gap='10px 14px'
+ const warning=html(outer,'div')
+ warning.textContent='部分字色偏浅，在白纸上可能看不清。'
+ warning.style.cssText='grid-column:1/-1;color:#97511b;font:12px system-ui'
+ panel.append(warning)
+ const dismiss=e=>{if(!bar.contains(e.target))toggle(false)}
+ outer.addEventListener('pointerdown',dismiss,true)
+ collapse(false)
+ function repaint(){
+  choice.selectedIndex=palette.ink?0:1
+  for(const k of Object.keys(fields)){
+   fields[k].value=palette[k]
+   fields[k].parentElement.style.background=palette[k]
+   fields[k].parentElement.parentElement.style.opacity=!tags[k]&&!palette.ink?'0.4':'1'
+   if(tags[k])tags[k].style.color=palette[k]
+   else fields[k].disabled=!palette.ink
+  }
+  warning.hidden=!Object.keys(fields).some(k=>{
+   if(fields[k].disabled)return false
+   const [r,g,b]=palette[k].slice(1).match(/../g).map(hex=>{
+    const n=parseInt(hex,16)/255
+    return n<=0.04045?n/12.92:((n+0.055)/1.055)**2.4
+   })
+   return 0.2126*r+0.7152*g+0.0722*b>0.1833
+  })
+  doc.querySelectorAll('.iw-layer,.iw-wash').forEach(el=>el.remove())
+  draw()
+ }
+ paletteViews.add(repaint)
+ repaint()
  function draw(){
   legend.hidden=mode!==2
   buttons.forEach((b,i)=>{b.style.background=i===mode?'#14594e':'transparent';b.style.color=i===mode?'white':'#14594e'})
@@ -169,29 +313,38 @@ async function setup(r,id){
    page.div.querySelector('.iw-wash')?.remove()
    if(!mode||!cache.get(p)?.length||page.viewport.rotation)continue
    const layer=html(doc,'div');layer.className='iw-layer';layer.dataset.mode=mode
-   layer.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:2;mix-blend-mode:'+(mode===1?'multiply':'screen')
+   layer.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:2;mix-blend-mode:'+(mode===1&&!palette.ink?'multiply':'screen')
+
    // Screen lifts black ink to the role colour without covering white paper.
    const wash=html(doc,'div')
    wash.className='iw-wash'
    wash.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:2;mix-blend-mode:multiply'
-   for(const row of rows.filter(x=>x.page===p+1)){
-    for(const [x,y,X,Y] of row.rects){
+   const chunks=cache.get(p)
+   const boxes=chunks.flatMap(row=>row.rects)
+   for(const row of chunks){
+    for(const rect of row.rects){
+     const [x,y,X,Y]=rect
      const el=html(doc,'i')
      el.style.cssText='position:absolute;left:'+x/6.12+'%;top:'+y/7.92+'%;width:'+(X-x)/6.12+'%;height:'+(Y-y)/7.92+'%;border-radius:2px;'
-     if(mode===1)el.style.background=row.id%2?'#faebd1':'#dbf2ec'
+     if(palette.ink&&mode===1)el.style.background=palette[row.id%2?'odd':'even']
+     else if(mode===1)el.style.background=row.id%2?'#faebd1':'#dbf2ec'
      else {
-      el.style.background=({core:'#081c19',local:'#006b68',link:'#a13b09',detail:'#555e64'})[row.role]
-      if(row.role==='core'||row.role==='link'){
+      el.style.background=palette[row.role]||palette.detail
+      if(!palette.ink&&(row.role==='core'||row.role==='link')){
        const tint=el.cloneNode(false)
        tint.style.background=row.role==='core'?'#e1f2ec':'#ffe1bd'
        wash.append(tint)
       }
      }
+     if(palette.ink||mode===2){
+      const [l,t,r,b]=inkBounds(rect,boxes)
+      Object.assign(el.style,{left:l/6.12+'%',top:t/7.92+'%',width:(r-l)/6.12+'%',height:(b-t)/7.92+'%',borderRadius:'0'})
+     }
      layer.append(el)
     }
    }
    page.div.append(layer)
-   if(mode===2)page.div.append(wash)
+   if(mode===2&&!palette.ink)page.div.append(wash)
   }
  }
  function hit(e){
@@ -244,7 +397,7 @@ async function setup(r,id){
  viewer.eventBus.on('pagechanging',tick)
  const scale=()=>setTimeout(()=>{if(!closed)draw()},150);viewer.eventBus.on('scalechanging',scale)
  const interval=setInterval(tick,350)
- function stop(){closed=true;
+ function stop(){closed=true;paletteViews.delete(repaint);outer.removeEventListener('pointerdown',dismiss,true);
  for(const [type,fn] of events)doc.removeEventListener(type,fn,true)
  viewer.eventBus.off('pagerendered',draw);viewer.eventBus.off('scalechanging',scale)
  doc.querySelectorAll('.iw-layer,.iw-wash').forEach(e=>e.remove())

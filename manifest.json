@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Semantic Reading",
-  "version": "0.3.2",
+  "version": "0.3.5",
   "description": "英文 PDF 意群与句法阅读",
   "applications": {
     "zotero": {

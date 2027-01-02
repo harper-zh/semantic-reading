@@ -8,6 +8,8 @@
 
 These screenshots show the same sample PDF in Zotero 10.0.11. Try the first sentence. What did the researchers find, and what qualification did they add?
 
+Use ⚙ in the lower-right panel to change the two Phrase colors and four Syntax colors. Text-only color is the default for dark text on light pages. Choose the background style to match the screenshots below. Preferences are saved in the local Zotero profile.
+
 **Original** · Read the page with all visual aids turned off.
 
 ![Original PDF text beginning with Although the sample is small](docs/original.png)
